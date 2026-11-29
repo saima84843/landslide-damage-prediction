@@ -6,7 +6,17 @@
 ## Project Overview
 Landslides are common in the Chattogram region, especially during the monsoon. This academic prototype will use historical landslide records of the Chittagong Hilly Areas to estimate settlement damage intensity and show the result in a simple web dashboard.
 
-**Status:** Proposal stage. Model and dashboard are not built yet.
+**Status:** First working version.
+
+## How to Run
+```
+pip install -r requirements.txt
+python select_model.py
+python -m streamlit run app.py
+```
+
+## Current Results
+Random Forest test accuracy is 43.2% and macro F1 is 0.31. The model is still weak because the data is small and imbalanced.
 
 ## Planned Features
 - Cleaning and preparation of historical landslide records
