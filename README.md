@@ -18,9 +18,9 @@ python -m streamlit run app.py
 ## Current Results
 Random Forest test accuracy is 43.2% and macro F1 is 0.31. The model is still weak because the data is small and imbalanced.
 
-## Planned Features
+## Features
 - Cleaning and preparation of historical landslide records
-- Damage intensity prediction (Low, Medium, High). The dataset also has a "Nil" (no damage) class; the final class setup will be decided before training.
+- Damage intensity prediction (Nil, Low, Medium, High)
 - Comparison of Decision Tree and Random Forest classifiers
 - Evaluation with Accuracy, Precision, Recall, F1-Score and Confusion Matrix
 - Streamlit web dashboard
