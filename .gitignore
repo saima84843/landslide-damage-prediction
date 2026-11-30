@@ -1,0 +1,7 @@
+__pycache__/
+model.joblib
+parts/
+parts2/
+data/osm_roads.json
+
+parts_map_*/
