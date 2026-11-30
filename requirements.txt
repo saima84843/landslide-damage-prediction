@@ -1,0 +1,12 @@
+pandas
+numpy
+scikit-learn
+scipy
+matplotlib
+joblib
+streamlit
+pyproj
+earthengine-api
+folium
+streamlit-folium
+pydeck
