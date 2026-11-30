@@ -70,3 +70,5 @@ Delete the `parts` and `parts2` folders first for a fresh download.
 ## Team
 - Saima Ajim (233032112): data and model
 - Kazi Elin Sanjida (233015912): dashboard and documents
+
+The earlier damage intensity project is in the damage-intensity folder.
