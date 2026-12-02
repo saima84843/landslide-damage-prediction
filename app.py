@@ -94,6 +94,7 @@ def grid_shapes(changed):
     return area.squares(pd.read_csv("results/area_map.csv"))
 
 
+@st.cache_data(ttl=1800, show_spinner=False)
 def predict(lat, lon):
     """Everything needed to show one result."""
     import location
