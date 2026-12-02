@@ -25,14 +25,22 @@ LAT = (20.75, 23.75)
 LON = (91.45, 92.65)
 
 st.set_page_config(page_title="Landslide Susceptibility", page_icon="⛰️", layout="wide")
-language = st.radio("Language / ভাষা", list(TEXT), horizontal=True, key="language")
+top, picker_box = st.columns([5, 1.3], vertical_alignment="center")
+with picker_box:
+    language = st.radio("Language / ভাষা", list(TEXT), horizontal=True, key="language")
 T = TEXT[language]
 st.markdown("<style>" + """
-.block-container {padding-top: 2rem; max-width: 1200px;}
+.block-container {padding-top: 1.2rem; max-width: 100%; padding-left: 2.5rem; padding-right: 2.5rem;}
 .hero {background: linear-gradient(120deg, #123c2c, #2f8a63); color: white;
-       padding: 26px 30px; border-radius: 18px; margin-bottom: 18px;}
-.hero h1 {color: white; font-size: 2rem; margin: 0; padding: 0;}
+       padding: 18px 28px; border-radius: 18px; margin-bottom: 4px;}
+.hero h1 {color: white; font-size: 1.7rem; margin: 0; padding: 0;}
 .hero p {margin: 6px 0 0 0; opacity: .9;}
+[data-testid="stAppViewContainer"] {background: #eef3ef;}
+[data-testid="stVerticalBlockBorderWrapper"] {background: white; border-radius: 16px;
+    box-shadow: 0 2px 10px rgba(18, 60, 44, .08);}
+[data-testid="stMetric"] {background: #f4f8f5; border-radius: 12px; padding: 10px 14px;}
+[data-testid="stMetricValue"] {font-size: 1.7rem;}
+.stTabs [data-baseweb="tab"] {font-size: 1.05rem; padding: 10px 18px;}
 .alert {border-radius: 16px; padding: 18px 22px; border-left: 10px solid; margin-bottom: 12px;
         color: #1c2b24;}
 .alert h2 {margin: 0; padding: 0; font-size: 1.6rem;}
@@ -42,7 +50,7 @@ st.markdown("<style>" + """
 .pin {position: absolute; top: -6px; width: 6px; height: 28px; margin-left: -3px;
       background: #111; border: 1px solid white; border-radius: 3px;}
 """ + "</style>", unsafe_allow_html=True)
-st.markdown(f"""
+top.markdown(f"""
 <div class="hero">
   <h1>⛰️ {T["title"]}</h1>
   <p>{T["subtitle"]}</p>
@@ -104,40 +112,43 @@ def predict(lat, lon):
     return result
 
 
-def show(result):
+def show(result, mid, end):
     if result["level"] is None:
-        st.info(T["water"])
+        mid.info(T["water"])
         return
     level = result["level"]
     colour, soft, icon = STYLE[level]
     title, message, advice = T["alert"][level]
-    if result["nearest"] > 3000:
-        st.warning(T["far"].format(km=result["nearest"] / 1000))
-    items = "".join(f"<li>{line}</li>" for line in advice)
-    st.markdown(
-        f"<div class='alert' style='background:{soft};border-color:{colour}'>"
-        f"<h2 style='color:{colour}'>{icon} {title}</h2>"
-        f"<p><b>{T['susceptibility']}: {T['levels'][level]}</b><br>{message}</p>"
-        f"<ul>{items}</ul></div>", unsafe_allow_html=True)
-    st.markdown(f"**{T['score']}: {result['score']:.0%}**")
-    st.markdown(f"<div class='bar'><div class='pin' style='left:{result['score']:.1%}'></div></div>",
-                unsafe_allow_html=True)
-    reasons = explain(result["values"], typical(), T)
-    st.markdown(f"#### {T['reasons']}")
-    for mark, text, meaning in reasons:
-        st.markdown(f"{mark} {text} *{meaning}*")
-    st.caption(T["reasons_note"])
-    show_rain(result)
-    comparison = comparison_table(result["values"])
-    show_comparison(comparison)
-    st.caption(f"{T['checked']}: {result['lat']:.5f}, {result['lon']:.5f}")
-    now = datetime.now(ZoneInfo("Asia/Dhaka"))
-    st.download_button(
-        T["download"],
-        build_report(result, T, comparison, reasons, colour, soft, now).encode("utf-8"),
-        file_name=f"landslide_report_{result['lat']:.4f}_{result['lon']:.4f}.html",
-        mime="text/html", use_container_width=True)
-    st.caption(T["download_hint"])
+    with mid:
+        if result["nearest"] > 3000:
+            st.warning(T["far"].format(km=result["nearest"] / 1000))
+        items = "".join(f"<li>{line}</li>" for line in advice)
+        st.markdown(
+            f"<div class='alert' style='background:{soft};border-color:{colour}'>"
+            f"<h2 style='color:{colour}'>{icon} {title}</h2>"
+            f"<p><b>{T['susceptibility']}: {T['levels'][level]}</b><br>{message}</p>"
+            f"<ul>{items}</ul></div>", unsafe_allow_html=True)
+        st.markdown(f"**{T['score']}: {result['score']:.0%}**")
+        st.markdown(f"<div class='bar'><div class='pin' style='left:{result['score']:.1%}'></div></div>",
+                    unsafe_allow_html=True)
+        reasons = explain(result["values"], typical(), T)
+        st.markdown(f"#### {T['reasons']}")
+        for mark, text, meaning in reasons:
+            st.markdown(f"{mark} {text} *{meaning}*")
+        st.caption(T["reasons_note"])
+
+    with end:
+        show_rain(result)
+        comparison = comparison_table(result["values"])
+        show_comparison(comparison)
+        st.caption(f"{T['checked']}: {result['lat']:.5f}, {result['lon']:.5f}")
+        now = datetime.now(ZoneInfo("Asia/Dhaka"))
+        st.download_button(
+            T["download"],
+            build_report(result, T, comparison, reasons, colour, soft, now).encode("utf-8"),
+            file_name=f"landslide_report_{result['lat']:.4f}_{result['lon']:.4f}.html",
+            mime="text/html", use_container_width=True)
+        st.caption(T["download_hint"])
 
 
 def show_rain(result):
@@ -172,9 +183,9 @@ def comparison_table(values):
 
 
 def show_comparison(table):
-    st.markdown(f"#### {T['why']}")
-    st.dataframe(table, hide_index=True, use_container_width=True)
-    st.caption(T["why_note"])
+    with st.expander(f"📋 {T['why']}"):
+        st.dataframe(table, hide_index=True, use_container_width=True)
+        st.caption(T["why_note"])
 
 
 def show_help():
@@ -208,8 +219,11 @@ def use_search():
 check, risk_map, about = st.tabs(T["tabs"])
 
 with check:
-    left, right = st.columns([1.15, 1], gap="large")
-    with left:
+    left, mid, end = st.columns([1.05, 1, 1.05], gap="medium")
+    left_box = left.container(border=True)
+    mid_box = mid.container(border=True)
+    end_box = end.container(border=True)
+    with left_box:
         st.markdown(f"#### {T['choose']}")
         st.caption(T["hint"])
         with st.form("search_form", border=False):
@@ -249,7 +263,7 @@ with check:
                 st.rerun()
             else:
                 st.toast(T["outside"])
-    with right:
+    with mid_box:
         st.markdown(f"#### {T['result']}")
         if pressed:
             state.pop("result", None)
@@ -260,9 +274,10 @@ with check:
                 st.error(f"{T['failed']}\n\n{error}")
         result = state.get("result")
         if result and (result["lat"], result["lon"]) == (state.lat, state.lon):
-            show(result)
+            show(result, mid_box, end_box)
         else:
             st.info(T["start"])
+    with end_box:
         show_help()
 
 with risk_map:
