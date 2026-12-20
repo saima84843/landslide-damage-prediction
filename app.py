@@ -30,20 +30,36 @@ with picker_box:
     language = st.radio("Language / ভাষা", list(TEXT), horizontal=True, key="language")
 T = TEXT[language]
 st.markdown("<style>" + """
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap');
+.stApp, .stApp p, .stApp label, .stApp li, .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp button,
+.stApp input, .stApp textarea, .stApp td, .stApp th {font-family: 'Inter', 'Noto Sans Bengali', 'Segoe UI', sans-serif;}
+footer, [data-testid="stDeployButton"], #MainMenu {visibility: hidden; display: none;}
 .block-container {padding-top: 1.2rem; max-width: 100%; padding-left: 2.5rem; padding-right: 2.5rem;}
-.hero {background: linear-gradient(120deg, #123c2c, #2f8a63); color: white;
-       padding: 18px 28px; border-radius: 18px; margin-bottom: 4px;}
-.hero h1 {color: white; font-size: 1.7rem; margin: 0; padding: 0;}
-.hero p {margin: 6px 0 0 0; opacity: .9;}
+.hero {background: linear-gradient(120deg, #0f3326, #1f6b4d 60%, #2f8a63); color: white;
+       padding: 20px 30px; border-radius: 18px; margin-bottom: 4px;
+       box-shadow: 0 4px 16px rgba(15, 51, 38, .25);}
+.hero h1 {color: white; font-size: 1.65rem; font-weight: 700; letter-spacing: -.01em; margin: 0; padding: 0;}
+.hero p {margin: 6px 0 0 0; opacity: .88; font-size: .98rem;}
+.hero .mark {display: inline-block; width: 10px; height: 26px; border-radius: 3px; margin-right: 12px;
+             vertical-align: -4px; background: linear-gradient(#2e9d4f 0 33%, #f2c200 33% 66%, #d7301f 66%);}
+.pill {display: inline-block; padding: 4px 14px; border-radius: 999px; color: white; font-weight: 600;
+       font-size: .85rem; letter-spacing: .02em; margin-bottom: 8px;}
+.score {display: flex; align-items: baseline; gap: 10px; margin: 6px 0 2px 0;}
+.score b {font-size: 2.6rem; line-height: 1; font-weight: 700;}
+.score span {color: #5b6b63; font-size: .95rem;}
+.scale {display: flex; justify-content: space-between; font-size: .78rem; color: #5b6b63; margin: -18px 0 14px 0;}
+.scale span {width: 33.3%; text-align: center;}
+.empty {border: 1.5px dashed #b9c9bf; border-radius: 14px; padding: 28px 20px; text-align: center;
+        color: #5b6b63; background: #f7faf8;}
 [data-testid="stAppViewContainer"] {background: #eef3ef;}
 [data-testid="stVerticalBlockBorderWrapper"] {background: white; border-radius: 16px;
     box-shadow: 0 2px 10px rgba(18, 60, 44, .08);}
 [data-testid="stMetric"] {background: #f4f8f5; border-radius: 12px; padding: 10px 14px;}
 [data-testid="stMetricValue"] {font-size: 1.7rem;}
 .stTabs [data-baseweb="tab"] {font-size: 1.05rem; padding: 10px 18px;}
-.alert {border-radius: 16px; padding: 18px 22px; border-left: 10px solid; margin-bottom: 12px;
+.alert {border-radius: 14px; padding: 16px 20px; border-left: 6px solid; margin-bottom: 12px;
         color: #1c2b24;}
-.alert h2 {margin: 0; padding: 0; font-size: 1.6rem;}
+.alert h2 {margin: 0; padding: 0; font-size: 1.25rem; font-weight: 700;}
 .alert ul {margin-bottom: 0;}
 .bar {position: relative; height: 16px; border-radius: 8px; margin: 8px 0 26px 0;
       background: linear-gradient(90deg, #2e9d4f 0 33.3%, #f2c200 33.3% 66.6%, #d7301f 66.6%);}
@@ -52,7 +68,7 @@ st.markdown("<style>" + """
 """ + "</style>", unsafe_allow_html=True)
 top.markdown(f"""
 <div class="hero">
-  <h1>⛰️ {T["title"]}</h1>
+  <h1><span class="mark"></span>{T["title"]}</h1>
   <p>{T["subtitle"]}</p>
 </div>
 """, unsafe_allow_html=True)
@@ -126,12 +142,15 @@ def show(result, mid, end):
         items = "".join(f"<li>{line}</li>" for line in advice)
         st.markdown(
             f"<div class='alert' style='background:{soft};border-color:{colour}'>"
-            f"<h2 style='color:{colour}'>{icon} {title}</h2>"
-            f"<p><b>{T['susceptibility']}: {T['levels'][level]}</b><br>{message}</p>"
+            f"<span class='pill' style='background:{colour}'>{T['levels'][level]}</span>"
+            f"<h2 style='color:{colour}'>{title}</h2>"
+            f"<p style='margin:6px 0'>{message}</p>"
             f"<ul>{items}</ul></div>", unsafe_allow_html=True)
-        st.markdown(f"**{T['score']}: {result['score']:.0%}**")
-        st.markdown(f"<div class='bar'><div class='pin' style='left:{result['score']:.1%}'></div></div>",
-                    unsafe_allow_html=True)
+        st.markdown(f"<div class='score'><b style='color:{colour}'>{result['score']:.0%}</b>"
+                    f"<span>{T['score']}</span></div>", unsafe_allow_html=True)
+        labels = "".join("<span>" + T["levels"][name] + "</span>" for name in ("Low", "Medium", "High"))
+        st.markdown(f"<div class='bar'><div class='pin' style='left:{result['score']:.1%}'></div></div>"
+                    f"<div class='scale'>{labels}</div>", unsafe_allow_html=True)
         reasons = explain(result["values"], typical(), T)
         st.markdown(f"#### {T['reasons']}")
         for mark, text, meaning in reasons:
@@ -168,8 +187,9 @@ def show_rain(result):
     else:
         st.info(T["rain_ok"])
     daily = rain["daily"].dropna()
-    st.caption(T["daily"])
-    st.bar_chart(pd.DataFrame({"mm": daily.values}, index=daily.index.strftime("%m-%d")), height=180)
+    if daily.max() > 0:  # an all-zero chart only shows an empty axis
+        st.caption(T["daily"])
+        st.bar_chart(pd.DataFrame({"mm": daily.values}, index=daily.index.strftime("%m-%d")), height=180)
     st.caption(T["rain_note"])
 
 
@@ -277,7 +297,7 @@ with check:
         if result and (result["lat"], result["lon"]) == (state.lat, state.lon):
             show(result, mid_box, end_box)
         else:
-            st.info(T["start"])
+            st.markdown(f"<div class='empty'>{T['start']}</div>", unsafe_allow_html=True)
     with end_box:
         show_help()
 
