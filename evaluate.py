@@ -4,7 +4,7 @@ from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold, cross
 
 from prepare import TARGET, blocks, columns
 
-SCORES = ["accuracy", "precision", "recall", "roc_auc"]
+SCORES = ["accuracy", "precision", "recall", "f1", "roc_auc"]
 LEVELS = ["Low", "Medium", "High"]
 
 
@@ -13,12 +13,13 @@ def risk_level(score):
     return LEVELS[0] if score < 1 / 3 else LEVELS[1] if score < 2 / 3 else LEVELS[2]
 
 
-def cross_validation(model, df, road=True, spatial=True, repeats=10):
-    """Average of repeated 5-fold tests. spatial=True tests on unseen 5 km blocks."""
+def cross_validation(model, df, road=True, spatial=True, repeats=10, cols=None):
+    """Average of repeated 5-fold tests. spatial=True tests on unseen 5 km blocks.
+    cols: use only these columns (default: all model columns)."""
     results = []
     for seed in range(repeats):
         folds = StratifiedGroupKFold if spatial else StratifiedKFold
-        s = cross_validate(model, df[columns(road)], df[TARGET],
+        s = cross_validate(model, df[cols or columns(road)], df[TARGET],
                            groups=blocks(df) if spatial else None,
                            cv=folds(5, shuffle=True, random_state=seed), scoring=SCORES)
         results.append([s["test_" + name].mean() for name in SCORES])

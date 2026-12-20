@@ -4,7 +4,8 @@ from pathlib import Path
 import joblib
 import matplotlib
 import pandas as pd
-from sklearn.metrics import ConfusionMatrixDisplay
+from sklearn.metrics import (ConfusionMatrixDisplay, accuracy_score, f1_score,
+                             precision_score, recall_score, roc_auc_score)
 
 import train_dt
 import train_rf
@@ -46,6 +47,18 @@ def main():
     summary["landslide_share"] = (summary.landslides / summary.points).round(3)
     summary.to_csv("results/level_summary.csv")
     print("\nRecorded landslides in each level (unseen blocks):\n", summary)
+
+    # All points together (unseen blocks, threshold 0.5). It differs a little from the
+    # fold averages in metrics.csv, which average the scores of each test fold.
+    guess = (df.score >= 0.5).astype(int)
+    pooled = pd.DataFrame([{
+        "accuracy": accuracy_score(df[TARGET], guess),
+        "precision": precision_score(df[TARGET], guess),
+        "recall": recall_score(df[TARGET], guess),
+        "f1": f1_score(df[TARGET], guess),
+        "roc_auc": roc_auc_score(df[TARGET], df.score)}]).round(3)
+    pooled.to_csv("results/pooled_metrics.csv", index=False)
+    print("\nAll unseen-block points together (threshold 0.5):\n", pooled.to_string(index=False))
 
     plot = ConfusionMatrixDisplay.from_predictions(
         df[TARGET], (df.score >= 0.5).astype(int),
