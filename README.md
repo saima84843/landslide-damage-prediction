@@ -20,15 +20,22 @@ The model scores how susceptible a place is to landslides and shows it as Low, M
 | Height above drainage, wetness index, river distance | MERIT Hydro |
 | Road distance (current roads) | OpenStreetMap contributors |
 
-## Results (Random Forest, average of 10 repeats of 5-fold testing)
+## Results (average of 10 repeats of 5-fold testing; Random Forest unless stated)
 
-| Features | Test | Accuracy | Precision | Recall | AUC |
-|---|---|---|---|---|---|
-| With road distance | Spatial blocks | 0.799 | 0.822 | 0.787 | 0.882 |
-| Without road distance | Spatial blocks | 0.731 | 0.748 | 0.733 | 0.810 |
-| With road distance | Random | 0.827 | 0.824 | 0.850 | 0.904 |
+| Model | Test | Accuracy | Precision | Recall | F1 | AUC |
+|---|---|---|---|---|---|---|
+| Random Forest, with road distance | Spatial blocks | 0.799 | 0.822 | 0.787 | 0.802 | 0.882 |
+| Random Forest, without road distance | Spatial blocks | 0.731 | 0.748 | 0.733 | 0.739 | 0.810 |
+| Decision Tree, with road distance | Spatial blocks | 0.741 | 0.772 | 0.718 | 0.742 | 0.811 |
+| Random Forest, with road distance | Random (for comparison) | 0.827 | 0.824 | 0.850 | 0.837 | 0.904 |
 
-Road distance alone gives 0.615 spatial accuracy.
+All eight combinations are in `results/metrics.csv`. Simple comparisons (`baselines.py`, spatial blocks):
+always guessing the larger class 0.523 accuracy, road distance alone 0.615, Logistic Regression 0.665.
+Scores of all points together (unseen blocks, threshold 0.5) are in `results/pooled_metrics.csv`,
+and the confusion matrix is `results/confusion_matrix.png`.
+
+Graphs for the report are in `results/figures/`; `results/sample_records.csv` and
+`results/dataset_summary.csv` describe the data.
 
 - Area map: `python make_area_map.py` colours 500 m squares within 3 km of recorded landslides
   (one sample per square; a prototype whose accuracy has not been measured).
@@ -60,6 +67,12 @@ Road distance alone gives 0.615 spatial accuracy.
 python -m pip install -r requirements.txt
 python select_model.py
 python -m streamlit run app.py
+```
+To rebuild the results and graphs for the report (a few minutes each):
+```
+python select_model.py
+python baselines.py
+python make_figures.py
 ```
 "Check a location" needs internet and Google Earth Engine access
 (`python -c "import ee; ee.Authenticate()"`; set `PROJECT` in `extract_features.py`).
