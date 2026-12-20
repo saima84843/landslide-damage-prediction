@@ -1,0 +1,5 @@
+model,accuracy,precision,recall,f1,roc_auc
+Always the larger class,0.523,0.523,1.0,0.687,0.5
+Road distance only (Random Forest),0.615,0.631,0.633,0.63,0.656
+Logistic Regression,0.665,0.686,0.666,0.674,0.727
+Random Forest (final model),0.799,0.822,0.787,0.802,0.882
