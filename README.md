@@ -95,8 +95,8 @@ More graphs are in `results/figures/`. `results/sample_records.csv` and `results
 1. Install Python 3.10 or newer.
 2. Download the project and open a terminal in its folder:
    ```
-   git clone https://github.com/saima84843/landslide-damage-prediction.git
-   cd landslide-damage-prediction
+   git clone https://github.com/saima84843/landslide-susceptibility-chittagong.git
+   cd landslide-susceptibility-chittagong
    ```
 3. Install the packages and build the model (a few minutes):
    ```
